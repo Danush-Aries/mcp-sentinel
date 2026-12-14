@@ -21,6 +21,10 @@ def load_target(path: str, kind: str = "auto") -> ScanTarget:
 def run_rules(target: ScanTarget, select: list[str] | None = None,
               ignore: list[str] | None = None) -> list[Finding]:
     from .rules import load_rules
+    valid = {rule.id for rule in load_rules()}
+    unknown = {s.upper() for s in (select or []) + (ignore or [])} - valid
+    if unknown:
+        raise InputError(f"unknown rule IDs: {', '.join(sorted(unknown))}")
     findings: list[Finding] = []
     for rule in load_rules(select=select, ignore=ignore):
         if rule.check is None:

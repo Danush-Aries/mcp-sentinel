@@ -28,6 +28,11 @@ def load(path: str) -> ScanTarget:
     except json.JSONDecodeError as exc:
         raise InputError(f"invalid JSON in manifest {path}: {exc}") from exc
 
+    return parse(doc, path)
+
+
+def parse(doc: object, path: str) -> ScanTarget:
+    """Normalize an already-decoded document, including input from stdin."""
     if not isinstance(doc, dict):
         raise InputError(f"manifest {path} is not a JSON object")
 

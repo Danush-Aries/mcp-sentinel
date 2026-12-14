@@ -54,7 +54,11 @@ mcp-sentinel scan server-manifest.json --format sarif -o results.sarif --fail-on
 mcp-sentinel rules                   # list the rule-as-data registry
 ```
 
-Runs in <1s, no daemon, no telemetry, no API key. Every default path is fully offline.
+The scanner works offline and accepts JSON on stdin. For a local smoke test run
+`mcp-sentinel scan - --offline --format json < tests/fixtures/clean_settings.json`.
+Exit 3 signals an operational error, including an unknown rule ID or an
+unwritable output path. Treat reports as sensitive because they can contain
+server names, paths and tool descriptions.
 
 ## What it catches
 
@@ -118,7 +122,7 @@ report/   markdown · json · SARIF 2.1.0
 engine    load → run rules → sorted Report → exit code
 ```
 
-Offline-first: zero paid dependencies; the optional LLM deep-check is strictly opt-in, requires a key, and only ever sees tool-description text — never your `env` or secrets.
+The current release runs static checks only. Both `--llm` and live stdio probing return exit 3 until supported.
 
 ## Status & roadmap
 
