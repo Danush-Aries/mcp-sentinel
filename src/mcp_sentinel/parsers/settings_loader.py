@@ -30,6 +30,11 @@ def load(path: str) -> ScanTarget:
     except json.JSONDecodeError as exc:
         raise InputError(f"invalid JSON in settings file {path}: {exc}") from exc
 
+    return parse(doc, path)
+
+
+def parse(doc: object, path: str) -> ScanTarget:
+    """Normalize an already-decoded document, including input from stdin."""
     servers_raw = doc.get("mcpServers") if isinstance(doc, dict) else None
     if not isinstance(servers_raw, dict):
         raise InputError(

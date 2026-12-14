@@ -50,7 +50,7 @@ def scan(
     fail_on: str = typer.Option("medium", "--fail-on", help="exit-code threshold"),
     strict: bool = typer.Option(False, "--strict", help="any HIGH+ escalates exit code to 2"),
     offline: bool = typer.Option(False, "--offline", help="hard-disable any network/LLM path"),
-    llm: bool = typer.Option(False, "--llm", help="enable optional LLM deep-check (needs API key)"),
+    llm: bool = typer.Option(False, "--llm", help="reserved for future LLM support"),
     select: str | None = typer.Option(None, "--select", help="only these rule IDs (comma-sep)"),
     ignore: str | None = typer.Option(None, "--ignore", help="exclude these rule IDs (comma-sep)"),
 ) -> None:
@@ -59,6 +59,8 @@ def scan(
     Exit codes: 0 clean · 1 findings at/above --fail-on · 2 CRITICAL (or --strict + HIGH) · 3 error.
     """
     try:
+        if llm:
+            raise InputError("LLM deep-check is unavailable. Use the offline rules.")
         report = engine.scan(path, kind=input, select=_csv(select), ignore=_csv(ignore))
     except InputError as e:
         typer.secho(f"error: {e}", fg="red", err=True)
@@ -73,9 +75,15 @@ def scan(
         typer.secho(f"error: invalid --fail-on '{fail_on}'", fg="red", err=True)
         raise typer.Exit(3)
 
-    rendered = render(report, format)
+    try:
+        rendered = render(report, format)
+        if output:
+            output.write_text(rendered, encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        typer.secho(f"error: {exc}", fg="red", err=True)
+        raise typer.Exit(3) from exc
+
     if output:
-        output.write_text(rendered)
         typer.echo(f"wrote {format} report to {output}")
     else:
         typer.echo(rendered)
