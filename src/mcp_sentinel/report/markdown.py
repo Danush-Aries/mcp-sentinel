@@ -19,7 +19,8 @@ def render_markdown(report: Report) -> str:
 
     summary = "  ".join(f"{_ICON[s]} {counts[s]} {s}" for s in
                         ["critical", "high", "medium", "low", "info"] if counts.get(s))
-    lines.append(f"**{len(report.findings)} findings** — {summary}\n")
+    count = len(report.findings)
+    lines.append(f"**{count} {'finding' if count == 1 else 'findings'}** — {summary}\n")
 
     by_sev = {s: [f for f in report.findings if f.severity == s] for s in _ORDER}
     for sev in _ORDER:

@@ -44,6 +44,10 @@ def test_clean_report_markdown(fx):
     assert "No findings" in md
 
 
+def test_single_finding_markdown(fx):
+    assert "**1 finding**" in render_markdown(_report(fx, "manifest_min.json"))
+
+
 def test_severity_ordering_and_exit_codes():
     assert Severity.CRITICAL > Severity.HIGH > Severity.MEDIUM > Severity.LOW > Severity.INFO
     assert Severity.HIGH.sarif_level == "error"

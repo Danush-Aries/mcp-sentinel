@@ -13,7 +13,7 @@ import json
 
 from ..engine import InputError
 from ..models import ScanTarget, ServerSpec
-from .normalize import tool_from_dict
+from .normalize import tools_from_dict
 
 
 def load(path: str) -> ScanTarget:
@@ -39,7 +39,7 @@ def parse(doc: object, path: str) -> ScanTarget:
     server = ServerSpec(
         name=str(doc.get("name", "(manifest)")),
         declared_purpose=str(doc.get("description", "")),
-        tools=[tool_from_dict(t) for t in doc.get("tools", []) or []],
+        tools=tools_from_dict(doc),
         source_path=path,
         raw=doc,
     )

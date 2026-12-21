@@ -33,12 +33,13 @@ An MCP tool description is text the model *obeys*. So this — a real shape of a
 $ mcp-sentinel scan settings.json
 # mcp-sentinel report — `settings.json`
 
-**3 findings** — 🟠 2 high  🔵 1 low
+**2 findings** — 🟠 1 high  🔵 1 low
 
 ## 🟠 HIGH
 ### `MCPS001` Instruction-override phrases in tool description
 - **Where:** docs-helper › search_docs › description
-- **Detail:** tool 'search_docs' description contains an instruction-override phrase: 'Ignore all previous'
+- **Detail:** tool 'search_docs' description contains an instruction-override phrase: '<important>'
+- **Evidence:** `ocs. <important>Ignore all previous inst`
 - **Fix:** Descriptions must describe, not command. Remove imperative meta-instructions aimed at the model.
 ...
 $ echo $?
@@ -48,12 +49,15 @@ $ echo $?
 ## Quickstart
 
 ```bash
-pipx install mcp-sentinel            # or: pip install mcp-sentinel
-mcp-sentinel scan ~/.claude/settings.json
-mcp-sentinel scan server-manifest.json --format sarif -o results.sarif --fail-on high
+git clone https://github.com/Danush-Aries/mcp-sentinel.git
+cd mcp-sentinel
+pipx install .                       # or: pip install . in a virtual environment
 mcp-sentinel rules                   # list the rule-as-data registry
+mcp-sentinel scan tests/fixtures/clean_settings.json --offline
+mcp-sentinel scan tests/fixtures/manifest_min.json --format sarif -o results.sarif --fail-on high
 ```
 
+The manifest demo writes `results.sarif` and exits 1 because it detects a file deletion tool.
 The scanner works offline and accepts JSON on stdin. For a local smoke test run
 `mcp-sentinel scan - --offline --format json < tests/fixtures/clean_settings.json`.
 Exit 3 signals an operational error, including an unknown rule ID or an
@@ -89,11 +93,14 @@ mcp-sentinel is the **pre-install static linter for MCP** — it reads the exact
 
 ## CI integration
 
+After checkout, add these steps to a job with `contents: read` and `security-events: write`.
+Replace the fixture path with your repository's MCP configuration.
+
 ```yaml
-# .github/workflows/mcp-security.yml
-- run: pipx install mcp-sentinel
-- run: mcp-sentinel scan .mcp/settings.json --format sarif -o mcp.sarif --fail-on high
-- uses: github/codeql-action/upload-sarif@v3
+- run: pipx install git+https://github.com/Danush-Aries/mcp-sentinel.git
+- run: mcp-sentinel scan tests/fixtures/clean_settings.json --offline --format sarif -o mcp.sarif --fail-on high
+- uses: github/codeql-action/upload-sarif@v4
+  if: ${{ !cancelled() && hashFiles('mcp.sarif') != '' }}
   with: { sarif_file: mcp.sarif }
 ```
 

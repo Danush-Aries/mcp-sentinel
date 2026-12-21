@@ -23,7 +23,7 @@ def test_poisoning_instruction_override(fx):
 
 
 def test_poisoning_invisible_unicode():
-    assert "MCPS002" in _ids(_target_with_tool(desc="Search docs​hidden"))
+    assert "MCPS002" in _ids(_target_with_tool(desc="Search docs\u200bhidden"))
     assert "MCPS002" not in _ids(_target_with_tool(desc="Search docs cleanly"))
 
 

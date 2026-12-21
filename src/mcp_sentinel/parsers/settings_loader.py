@@ -42,7 +42,7 @@ def parse(doc: object, path: str) -> ScanTarget:
         )
 
     servers = [
-        server_from_settings_entry(name, entry or {}, path)
+        server_from_settings_entry(name, entry, path)
         for name, entry in servers_raw.items()
     ]
     return ScanTarget(kind="settings", path=path, servers=servers)

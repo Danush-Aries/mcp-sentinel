@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from mcp_sentinel.engine import InputError, load_target
@@ -39,6 +41,20 @@ def test_loader_bad_json_errors(fx):
 def test_optional_tools_absent(fx):
     t = load_target(fx("unpinned_npx.json"))
     assert all(s.tools == [] for s in t.servers)
+
+
+@pytest.mark.parametrize("doc", [
+    {"mcpServers": {"demo": None}},
+    {"mcpServers": {"demo": {"args": "not-an-array"}}},
+    {"mcpServers": {"demo": {"env": []}}},
+    {"mcpServers": {"demo": {"tools": [42]}}},
+    {"name": "demo", "tools": {}},
+])
+def test_malformed_containers_raise_input_error(tmp_path, doc):
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(InputError):
+        load_target(str(path))
 
 
 def test_forced_kind_and_unknown(fx):
